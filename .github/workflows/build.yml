@@ -149,6 +149,9 @@ jobs:
           python3 tools/test_process_reap.py
           python3 tools/test_scheduler_handoff.py
 
+      - name: Test spawn publication, child retirement and setup failures
+        run: python3 tools/test_spawn_publication.py
+
       - name: Test stack-canary scan lifetime and allocation failure
         run: python3 tools/test_stack_lifetime.py
 

@@ -7877,9 +7877,11 @@ int spawn_user_path_args_redir(const char* path, char* const* argv, int argc,
         destroy_process(proc->pid);   // never scheduled; also closes already installed handles
         return -6;
     }
+    // A short-lived child can be collected as soon as it is scheduler-managed.
+    int pid = (int)proc->pid;
     proc->sched_managed = 1;   // publish only after argv, parent and descriptors are ready
     sched_enable();
-    return (int)proc->pid;
+    return pid;
 }
 
 int spawn_user_path_args(const char* path, char* const* argv, int argc) {

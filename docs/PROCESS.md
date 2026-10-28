@@ -125,14 +125,18 @@ current demonstration is not that handoff.
                    (do_waitpid reaps)                        → reap_zombies() auto-frees
 ```
 
-**Creation.** `spawn_user_path_args(path, argv, argc)` opens the ELF, copies it
-off the VFS, runs it through `elf_validate` (see [SECURITY.md](SECURITY.md)),
-loads it with `elf_load_args` (seeding argv on the new stack), names it after the
-path, sets `sched_managed = 1`, records `ppid`, and enables the scheduler. Userland
-ELFs live at root paths, so it is `spawn /spin.elf`, not `spawn spin` — `vfs_open`
-has no search path. The `fork(2)`, `execve(2)`, and `clone(2)` system calls
-(`SYS_FORK=10`, `SYS_EXECVE=13`, `SYS_CLONE=50`) build processes the same way from
-inside ring 3.
+**Creation.** `spawn_user_path_args(path, argv, argc)` opens the ELF, validates
+the VFS buffer with `elf_validate` (see [SECURITY.md](SECURITY.md)), and loads it
+with `elf_load_args`, seeding argv on the new stack before closing the file.
+It then prepares the name, command line, parent PID and optional redirects. It
+copies the child's PID before setting `sched_managed = 1` and enabling the
+scheduler. The returned PID remains valid as a value even if the child exits
+and is collected before the function returns; it does not promise that the
+process is still alive. A failed redirect destroys the unstarted child.
+Userland ELFs live at root paths, so it is `spawn /spin.elf`, not `spawn spin` —
+`vfs_open` has no search path. Ring-3 programs use the related `fork(2)`,
+`execve(2)` and `clone(2)` system calls (`SYS_FORK=10`, `SYS_EXECVE=13`,
+`SYS_CLONE=50`) for their process lifecycle.
 
 **Exit and reap.** On `exit()` a process becomes a `PROC_ZOMBIE` holding its
 `exit_code`, so a parent can still read the status. `reap_zombies()`
