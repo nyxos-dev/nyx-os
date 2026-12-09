@@ -161,7 +161,7 @@ FEATURES="Preemptive Kernel, Selene Browser, 5 Games, EXT2, TCP/IP"
         break;
 
       case 'version':
-        appendOutput(`<div>NyxOS Kernel v6.4.180 (x86_64, higher-half, 57 syscalls)</div>`);
+        appendOutput(`<div>NyxOS Kernel v6.4.180 (x86_64, higher-half, 65 syscalls)</div>`);
         break;
 
       case 'clear':
@@ -287,7 +287,7 @@ lo: flags=73&lt;UP,LOOPBACK,RUNNING&gt; mtu 65536
 <div class="term-stat-table">
   <span class="term-stat-key">OS:</span> <span class="term-stat-val accent">NyxOS 6.4.180 (Long Mode)</span>
   <span class="term-stat-key">Kernel:</span> <span class="term-stat-val">Higher-Half PML4[511]</span>
-  <span class="term-stat-key">Syscalls:</span> <span class="term-stat-val">57 POSIX-like</span>
+  <span class="term-stat-key">Syscalls:</span> <span class="term-stat-val">65 POSIX-like</span>
   <span class="term-stat-key">Architecture:</span> <span class="term-stat-val">x86_64 · C + NASM</span>
   <span class="term-stat-key">Network:</span> <span class="term-stat-val">RTL8139 · TCP/IP · poll()</span>
   <span class="term-stat-key">VFS / FS:</span> <span class="term-stat-val">Ramdisk + EXT2 Read/Write</span>

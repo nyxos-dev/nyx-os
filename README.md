@@ -116,7 +116,7 @@ The **`NyxOS-uefi.iso`** release image boots via GRUB-EFI into a GOP framebuffer
 - SMP multi-core — APs run scheduled kernel threads and ring-3 processes in parallel, behind real spinlocks with TLB-shootdown IPIs
 
 **Userspace (ring 3)**
-- ELF64 loader + initramfs; 57 syscalls via `syscall`/`sysret`
+- ELF64 loader + initramfs; 65 syscalls via `syscall`/`sysret`
 - Copy-on-write `fork`, `execve`, `waitpid`, anonymous `pipe`, `dup2`, POSIX signals
 - Demand-paged `sbrk`; anonymous and file-backed `mmap`/`munmap`/`mprotect`
 - Shared ELF libc mapped once into every process; runtime `dlopen`/`dlsym`
@@ -254,7 +254,7 @@ retired — the process table, states, the weighted round-robin scheduler, threa
 signals, and job control — is in [docs/PROCESS.md](docs/PROCESS.md). How files are
 named and stored — the VFS, the ramdisk tree, the EXT2 disk at `/mnt`, and the
 `/dev` and `/proc` special filesystems — is in [docs/FILESYSTEM.md](docs/FILESYSTEM.md).
-The ring-3 system-call ABI every native program is built on — all 57 calls, the register
+The ring-3 system-call ABI every native program is built on — all 65 calls, the register
 convention, and what each one does — is catalogued in [docs/SYSCALLS.md](docs/SYSCALLS.md).
 How NyxOS compiles and installs C programs from inside the running OS — the `cc`
 compiler, the vendored self-hosting TinyCC port, and the `xbm` package manager — is in

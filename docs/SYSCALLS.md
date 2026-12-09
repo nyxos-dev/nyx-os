@@ -2,7 +2,7 @@
 
 The kernel exposes a small POSIX-flavoured system-call ABI to ring-3 programs. This is the
 contract the userland C library (`user/libc`) wraps and that any native NyxOS program — a
-coreutil, a ported game, a compiler — is built on. There are **61 calls, numbered 0–60**;
+coreutil, a ported game, a compiler — is built on. There are **65 calls, numbered 0–64**;
 the numbers are stable and defined in `kernel/core/kernel.h` (`SYS_*`).
 
 ## Calling convention
@@ -170,15 +170,21 @@ while waiting); the TCP receive window advertises real free space and caps the r
 | 59 | `SYS_WIN_PRESENT` | `win_present(id, buf, w, h)` | blit a `w×h` XRGB (`0x00RRGGBB`) buffer as the whole client area |
 | 60 | `SYS_WIN_POLL_EVENT` | `win_poll_event(id, ev)` | pop one input event, non-blocking: `1` got / `0` none / −1 |
 | 61 | `SYS_WIN_PRESENT_RECT` | `win_present_rect(id, buf, x, y, w, h)` | blit a `w×h` XRGB buffer into just the `(x,y)` sub-rectangle of the client area (damage-rect update) |
+| 62 | `SYS_WIN_SET_TITLE` | `win_set_title(id, title)` | replace the title-bar text after creation (truncated to the kernel's title limit) |
+| 63 | `SYS_WIN_RESIZE` | `win_resize(id, w, h)` | app-initiated client-area resize; the old backing is dropped, so the next present must be a new `w×h` buffer |
+| 64 | `SYS_FONT_GLYPH` | `font_glyph(c, out16)` | copy the 16-byte 8×16 bitmap for byte `c` into the caller's buffer, so a ring-3 client draws text from the one kernel font |
 
 The framebuffer + raw-key-event trio (54–56) lets a fullscreen ring-3 program (the DOOM
-port) own the whole screen and input. The windowing quartet (57–60) is the *windowed*
+port) own the whole screen and input. The windowing set (57–64) is the *windowed*
 counterpart: a program calls `win_create` for a composited desktop window, blits its client
-area with `win_present` (a whole-window XRGB buffer, capped at 2048×2048), pumps input with
-the non-blocking `win_poll_event` (each event is four `int64` — a `kind` plus three payload
-words), and closes it with `win_destroy`. `user/wintest.c` is the end-to-end example. The
-kernel copies the title and pixel buffer across the boundary (bounds-checked before use), so
-a handler never dereferences a user pointer.
+area with `win_present` (a whole-window XRGB buffer, capped at 2048×2048) or just the changed
+rectangle with `win_present_rect`, pumps input with the non-blocking `win_poll_event` (each
+event is four `int64` — a `kind` plus three payload words), retitles the window with
+`win_set_title`, resizes it with `win_resize` (the old backing is dropped, so the next present
+must be at the new size), draws text from the one kernel font with `font_glyph`, and closes it
+with `win_destroy`. `user/wintest.c` is the end-to-end example. The kernel copies the title
+and pixel buffer across the boundary (bounds-checked before use), so a handler never
+dereferences a user pointer.
 
 As of development 6.5.226, both presentation syscalls check the live handle and
 window dimensions before growing their scratch buffer or copying pixels. Whole

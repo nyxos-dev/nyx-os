@@ -16,7 +16,7 @@ function initSeleneSimulator() {
 <div style="font-weight: bold; font-size: 1.05rem; color: #fff; margin-bottom: 0.4rem;">NyxOS — 64-Bit Operating System from Scratch</div>
 <p style="color: #94a3b8; margin-bottom: 0.8rem;">A preemptive kernel, a windowed desktop with the Selene web browser, a real TCP/IP stack, EXT2 filesystem, and an in-OS C toolchain that self-hosts (TinyCC + xbm) plus the native N language.</p>
 <div style="color: #c084fc; margin-bottom: 0.4rem;">[ ARCHITECTURE ]</div>
-<p style="color: #cbd5e1;">x86_64 Long Mode · 4-Level Paging · 57 Syscalls · Ring-3 Isolation · 55 KATs Crypto CI</p>
+<p style="color: #cbd5e1;">x86_64 Long Mode · 4-Level Paging · 65 Syscalls · Ring-3 Isolation · 55 KATs Crypto CI</p>
 <div style="margin-top: 0.8rem; border-top: 1px solid #1e293b; padding-top: 0.4rem; color: #64748b; font-size: 0.75rem;">
   HTTP/1.1 200 OK | Content-Length: 1420 bytes | Connection: close
 </div>

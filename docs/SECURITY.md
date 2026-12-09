@@ -9,7 +9,7 @@ stack, [NETWORK.md](NETWORK.md).
 ## Privilege separation
 
 - **Ring 0 / ring 3.** The kernel runs in ring 0; every userspace program runs in ring 3
-  and reaches the kernel only through the `syscall`/`sysret` gate (57 syscalls).
+  and reaches the kernel only through the `syscall`/`sysret` gate (65 syscalls).
 - **Per-process address spaces.** Each process has its own 4-level page directory
   (`alloc_page_directory`). A process cannot name, let alone touch, another process's or
   the kernel's private memory — those mappings simply do not exist in its tables.
