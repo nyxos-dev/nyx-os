@@ -113,7 +113,7 @@ verified three ways:
    exits, no panic, all of it 18 seconds after boot. (This workload also
    uncovered — and, run after run, profiled to a pin — a kernel VFS
    node-pool exhaustion,
-   [#66](https://github.com/kazah-png/nyx-os/issues/66): the kernel fix
+   [#66](https://github.com/nyxos-dev/nyx-os/issues/66): the kernel fix
    (v6.4.364) is **census-verified**, entries recycling — the language
    toolchain doubles as a real regression test for the OS.)
 2. **Generated C is clean.** Output compiles warning-free with the OS

@@ -4,8 +4,8 @@ contact_links:
     url: https://dsc.gg/nyxos
     about: Questions, help, and general discussion — often faster than an issue.
   - name: Documentation
-    url: https://kazah-png.github.io/nyx-os/
+    url: https://nyxos.cc/
     about: The NyxOS manual and guides.
   - name: Security report
-    url: https://github.com/kazah-png/nyx-os/security/policy
+    url: https://github.com/nyxos-dev/nyx-os/security/policy
     about: Please report security vulnerabilities privately (see SECURITY.md).

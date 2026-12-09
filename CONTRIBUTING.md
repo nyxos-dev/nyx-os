@@ -128,7 +128,7 @@ write better NyxOS code.
 
 ## What needs help
 
-Check the open [issues](https://github.com/kazah-png/nyx-os/issues) — they
+Check the open [issues](https://github.com/nyxos-dev/nyx-os/issues) — they
 list the highest-priority work along with context and constraints.
 
 ## Questions

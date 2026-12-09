@@ -8,8 +8,8 @@ abstract: >-
 type: software
 authors:
   - name: "kazah-png"
-repository-code: "https://github.com/kazah-png/nyx-os"
-url: "https://kazah-png.github.io/nyx-os/"
+repository-code: "https://github.com/nyxos-dev/nyx-os"
+url: "https://nyxos.cc/"
 license: GPL-2.0-or-later
 keywords:
   - operating-system

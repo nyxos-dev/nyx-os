@@ -132,6 +132,6 @@ overflow-safe checks above exist because CodeQL flagged the naive version.
 ## Reporting
 
 Found a memory-safety or crypto issue? Please
-[open an issue](https://github.com/kazah-png/nyx-os/issues) with a reproduction (a serial
+[open an issue](https://github.com/nyxos-dev/nyx-os/issues) with a reproduction (a serial
 log, a crafted input, or the panic register dump). It's a hobby project — there is no
 embargo process, but fixes to real safety bugs are prioritized.

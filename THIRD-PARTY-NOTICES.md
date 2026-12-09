@@ -124,4 +124,4 @@ they are redistributed unmodified with their license and copyright per OFL §2.
 ---
 
 *If you believe a component is missing from this file or is misattributed, please
-open an issue at <https://github.com/kazah-png/nyx-os/issues>.*
+open an issue at <https://github.com/nyxos-dev/nyx-os/issues>.*

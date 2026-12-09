@@ -110,7 +110,7 @@ function initTerminal() {
 
       case 'uname':
         if (args.includes('-a')) {
-          appendOutput(`<div>NyxOS nyx-core 6.4.180 #1 SMP PREEMPT x86_64 LongMode GNU/Nyx</div>`);
+          appendOutput(`<div>NyxOS nyx-core 6.5.279 #1 SMP PREEMPT x86_64 LongMode GNU/Nyx</div>`);
         } else {
           appendOutput(`<div>NyxOS</div>`);
         }
@@ -120,9 +120,9 @@ function initTerminal() {
         if (args[0] === '/etc/os-release' || args[0] === 'os-release') {
           appendOutput(`
 NAME="NyxOS"
-VERSION="6.4.180"
+VERSION="6.5.279"
 ID=nyxos
-PRETTY_NAME="NyxOS 6.4.180 (x86_64 Long Mode)"
+PRETTY_NAME="NyxOS 6.5.279 (x86_64 Long Mode)"
 ARCH="x86_64"
 HOME_URL="https://nyxos.cc"
 TOOLCHAIN="TinyCC 0.9.27 + xbm + ncc"
@@ -161,7 +161,7 @@ FEATURES="Preemptive Kernel, Selene Browser, 5 Games, EXT2, TCP/IP"
         break;
 
       case 'version':
-        appendOutput(`<div>NyxOS Kernel v6.4.180 (x86_64, higher-half, 65 syscalls)</div>`);
+        appendOutput(`<div>NyxOS Kernel v6.5.279 (x86_64, higher-half, 65 syscalls)</div>`);
         break;
 
       case 'clear':
@@ -285,7 +285,7 @@ lo: flags=73&lt;UP,LOOPBACK,RUNNING&gt; mtu 65536
   /_/    \\_\\    
 </pre>
 <div class="term-stat-table">
-  <span class="term-stat-key">OS:</span> <span class="term-stat-val accent">NyxOS 6.4.180 (Long Mode)</span>
+  <span class="term-stat-key">OS:</span> <span class="term-stat-val accent">NyxOS 6.5.279 (Long Mode)</span>
   <span class="term-stat-key">Kernel:</span> <span class="term-stat-val">Higher-Half PML4[511]</span>
   <span class="term-stat-key">Syscalls:</span> <span class="term-stat-val">65 POSIX-like</span>
   <span class="term-stat-key">Architecture:</span> <span class="term-stat-val">x86_64 · C + NASM</span>
