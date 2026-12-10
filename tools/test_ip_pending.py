@@ -18,6 +18,9 @@ typedef int spinlock_t;
 #define SPINLOCK_INIT 0
 static uint64_t spin_lock_irqsave(spinlock_t* l){if(*l)abort();*l=1;return 42;}
 static void spin_unlock_irqrestore(spinlock_t* l,uint64_t f){if(!*l||f!=42)abort();*l=0;}
+/* macOS headers define these as macros */
+#undef htons
+#undef ntohs
 static uint16_t htons(uint16_t x){return (x<<8)|(x>>8);}
 #define ntohs htons
 static void* kmalloc(uint32_t n){return malloc(n);}

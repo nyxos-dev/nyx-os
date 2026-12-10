@@ -27,6 +27,7 @@ typedef struct {
 } arp_cache_t;
 
 static arp_cache_t arp_cache[ARP_CACHE_SIZE];
+static int arp_cache_next;   // FIFO victim once the cache is full
 
 extern int eth_send(const uint8_t* dst_mac, uint16_t type, const uint8_t* data, uint32_t len, int iface_idx);
 static uint8_t arp_broadcast[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
@@ -36,6 +37,7 @@ void arp_init(void) {
     // own MAC (wrong). The gateway (10.0.2.2 under QEMU) answers ARP, so it is
     // resolved dynamically like any other host.
     memset_asm(arp_cache, 0, sizeof(arp_cache));
+    arp_cache_next = 0;
 }
 
 int arp_cache_lookup(uint32_t ip, uint8_t* mac) {
@@ -48,18 +50,33 @@ int arp_cache_lookup(uint32_t ip, uint8_t* mac) {
     return 0;
 }
 
-static void arp_cache_add(uint32_t ip, const uint8_t* mac) {
+// Refresh a known neighbour; returns 0 without inserting when ip is not cached.
+static int arp_cache_update(uint32_t ip, const uint8_t* mac) {
     for (int i = 0; i < ARP_CACHE_SIZE; i++) {
-        if (!arp_cache[i].valid || arp_cache[i].ip == ip) {
-            arp_cache[i].ip = ip;
+        if (arp_cache[i].valid && arp_cache[i].ip == ip) {
             memcpy(arp_cache[i].mac, mac, 6);
-            arp_cache[i].valid = 1;
-            return;
+            return 1;
         }
     }
-    // Replace oldest
-    memcpy(arp_cache[0].mac, mac, 6);
-    arp_cache[0].ip = ip;
+    return 0;
+}
+
+// Slots fill in order and are never invalidated, so the cursor is always either
+// the next free slot or the oldest entry.
+static void arp_cache_add(uint32_t ip, const uint8_t* mac) {
+    if (arp_cache_update(ip, mac)) return;
+    arp_cache_t* slot = &arp_cache[arp_cache_next];
+    arp_cache_next = (arp_cache_next + 1) % ARP_CACHE_SIZE;
+    slot->ip = ip;
+    memcpy(slot->mac, mac, 6);
+    slot->valid = 1;
+}
+
+static int arp_targets_us(uint32_t target_ip) {
+    if (!target_ip) return 0;
+    for (int i = 0; i < 8; i++)
+        if (net_interfaces[i].name[0] && net_interfaces[i].ip == target_ip) return 1;
+    return 0;
 }
 
 // Read-only accessors for the `arp` command (kernel.c). Iterate 0..arp_cache_size()-1;
@@ -111,16 +128,22 @@ void arp_handle_packet(uint8_t* packet, uint32_t len) {
                          ((uint32_t)arp->sender_ip[1] << 8) |
                          ((uint32_t)arp->sender_ip[2] << 16) |
                          ((uint32_t)arp->sender_ip[3] << 24);
-    arp_cache_add(sender_ip, arp->sender_mac);
+    uint32_t target_ip = (uint32_t)arp->target_ip[0] |
+                         ((uint32_t)arp->target_ip[1] << 8) |
+                         ((uint32_t)arp->target_ip[2] << 16) |
+                         ((uint32_t)arp->target_ip[3] << 24);
+    // RFC 826: refresh any sender we already know, but insert a new one only when
+    // the packet targets us, so LAN chatter cannot evict the gateway. A zero
+    // sender is an address probe (RFC 5227), not a neighbour.
+    if (sender_ip) {
+        if (arp_targets_us(target_ip)) arp_cache_add(sender_ip, arp->sender_mac);
+        else arp_cache_update(sender_ip, arp->sender_mac);
+    }
     if (oper == ARP_OP_REQUEST) {
         for (int i = 0; i < 8; i++) {
             if (!net_interfaces[i].name[0]) continue;
             uint32_t iface_ip = net_interfaces[i].ip;
-            uint32_t target_ip = (uint32_t)arp->target_ip[0] |
-                                 ((uint32_t)arp->target_ip[1] << 8) |
-                                 ((uint32_t)arp->target_ip[2] << 16) |
-                                 ((uint32_t)arp->target_ip[3] << 24);
-            if (iface_ip == target_ip) {
+            if (iface_ip && iface_ip == target_ip) {
                 arp_packet_t reply;
                 reply.htype = arp->htype;
                 reply.ptype = arp->ptype;
@@ -155,6 +178,8 @@ int arp_resolve(uint32_t ip, uint8_t* mac, int iface_idx) {
 int arp_parse_selftest(void) {
     arp_cache_t saved[ARP_CACHE_SIZE];
     memcpy(saved, arp_cache, sizeof(arp_cache));
+    int saved_next = arp_cache_next;
+    arp_cache_next = 0;
     int rc = 0;
     uint8_t mac[6];
     static const uint8_t M[6] = { 0xAA,0xBB,0xCC,0xDD,0xEE,0xFF };
@@ -168,6 +193,7 @@ int arp_parse_selftest(void) {
     p.oper = htons(ARP_OP_REPLY);
     memcpy(p.sender_mac, M, 6);
     p.sender_ip[0] = 1; p.sender_ip[1] = 2; p.sender_ip[2] = 3; p.sender_ip[3] = 4;
+    memcpy(p.target_ip, &net_interfaces[0].ip, 4);   // addressed to us (lo)
 
     // 1. a valid reply caches sender_ip -> sender_mac
     memset_asm(arp_cache, 0, sizeof(arp_cache));
@@ -194,8 +220,18 @@ int arp_parse_selftest(void) {
     { memset_asm(arp_cache, 0, sizeof(arp_cache));
       arp_handle_packet((uint8_t*)&p, sizeof(p) - 1);
       if (arp_cache_lookup(ip1234, mac)) { rc = 5; goto done; } }
+    // 6. traffic between other hosts -> not inserted, but refreshes a known sender
+    { arp_packet_t q = p; memset_asm(q.target_ip, 9, 4);
+      memset_asm(arp_cache, 0, sizeof(arp_cache));
+      arp_handle_packet((uint8_t*)&q, sizeof(q));
+      if (arp_cache_lookup(ip1234, mac)) { rc = 6; goto done; }
+      arp_handle_packet((uint8_t*)&p, sizeof(p));
+      q.sender_mac[5] = 0x11;
+      arp_handle_packet((uint8_t*)&q, sizeof(q));
+      if (!arp_cache_lookup(ip1234, mac) || mac[5] != 0x11) { rc = 6; goto done; } }
 
 done:
     memcpy(arp_cache, saved, sizeof(arp_cache));
+    arp_cache_next = saved_next;
     return rc;
 }

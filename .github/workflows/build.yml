@@ -196,6 +196,9 @@ jobs:
       - name: Test foreground terminal repaint gating
         run: python3 tools/test_foreground_redraw.py
 
+      - name: Test ARP cache admission and eviction
+        run: python3 tools/test_arp_cache.py
+
       - name: Test bounded IPv4 neighbour transmission
         run: python3 tools/test_ip_pending.py
 
